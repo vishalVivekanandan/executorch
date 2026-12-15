@@ -32,6 +32,8 @@ bool check_padding_args(
       ET_LOG_AND_RETURN_IF_FALSE(
           padding[2 * i - 2] < in.size(in.dim() - i) &&
           padding[2 * i - 1] < in.size(in.dim() - i));
+    } else {
+      ET_LOG_AND_RETURN_IF_FALSE(in.size(in.dim() - i) > 0);
     }
   }
   return true;

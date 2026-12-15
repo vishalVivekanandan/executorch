@@ -8,6 +8,8 @@
 
 #include <executorch/kernels/test/FunctionHeaderWrapper.h> // Declares the operator
 #include <executorch/kernels/test/TestUtil.h>
+#include <executorch/kernels/test/supported_features.h>
+#include <executorch/kernels/test/supported_features_skip.h>
 #include <executorch/runtime/core/exec_aten/exec_aten.h>
 #include <executorch/runtime/core/exec_aten/testing_util/tensor_factory.h>
 #include <executorch/runtime/core/exec_aten/testing_util/tensor_util.h>
@@ -19,6 +21,7 @@ using namespace ::testing;
 using executorch::aten::ArrayRef;
 using executorch::aten::ScalarType;
 using executorch::aten::Tensor;
+using torch::executor::testing::SupportedFeatures;
 using torch::executor::testing::TensorFactory;
 
 Tensor& op_replication_pad1d_out(
@@ -74,4 +77,21 @@ TEST_F(OpReplicationPad1DOutTest, SmokeTestNegRightPad) {
   Tensor out_expected = tfFloat.make({2, 1}, {0, 3});
   op_replication_pad1d_out(self, padding, out);
   EXPECT_TENSOR_CLOSE(out, out_expected);
+}
+
+TEST_F(OpReplicationPad1DOutTest, EmptyPaddedDimDies) {
+  ET_SKIP_IF(
+      SupportedFeatures::get()->is_aten,
+      "ATen kernel throws instead of failing the context");
+  TensorFactory<ScalarType::Float> tfFloat;
+
+  Tensor self = tfFloat.zeros({2, 0});
+  int64_t padding_data[2] = {1, 1};
+  ArrayRef<int64_t> padding = ArrayRef<int64_t>(padding_data, 2);
+  Tensor out = tfFloat.zeros({2, 2});
+
+  executorch::ET_RUNTIME_NAMESPACE::KernelRuntimeContext context{};
+  torch::executor::aten::replication_pad1d_outf(context, self, padding, out);
+  EXPECT_EQ(
+      context.failure_state(), executorch::runtime::Error::InvalidArgument);
 }
