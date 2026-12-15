@@ -115,13 +115,13 @@ Error resize_out_tensor(const Tensor& self, const Tensor& mat2, Tensor& out) {
   const size_t m_dim = self.dim() - 2;
   const size_t n_dim = self.dim() - 1;
 
-  for (size_t i = 0; i < m_dim; i++) {
-    expected_output_size[i] = self.size(i);
-  }
-
   if (m_dim >= self.dim() || n_dim >= mat2.dim()) {
     ET_LOG(Error, "Incompatible matrix multiply dimensions.");
     return Error::InvalidArgument;
+  }
+
+  for (size_t i = 0; i < m_dim; i++) {
+    expected_output_size[i] = self.size(i);
   }
 
   expected_output_size[m_dim] = self.size(m_dim);

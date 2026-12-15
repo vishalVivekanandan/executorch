@@ -270,6 +270,19 @@ TEST_F(OpBmmOutTest, MismatchedDimensionSizeDies) {
   ET_EXPECT_KERNEL_FAILURE(context_, op_bmm_out(x, wrong_y, right_out));
 }
 
+TEST_F(OpBmmOutTest, LowRankSelfDies) {
+  TensorFactory<ScalarType::Float> tf;
+
+  Tensor y = tf.ones({2, 3, 4});
+  Tensor out = tf.ones({2, 10, 4});
+
+  Tensor x_1d = tf.ones({3});
+  ET_EXPECT_KERNEL_FAILURE(context_, op_bmm_out(x_1d, y, out));
+
+  Tensor x_0d = tf.make({}, {1});
+  ET_EXPECT_KERNEL_FAILURE(context_, op_bmm_out(x_0d, y, out));
+}
+
 TEST_F(OpBmmOutTest, WrongOutShapeDies) {
   ET_SKIP_IF(
       torch::executor::testing::SupportedFeatures::get()->is_aten,
