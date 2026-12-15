@@ -112,8 +112,11 @@ Tensor& embedding_out(
       ctx, tensor_is_default_dim_order(weight), InvalidArgument, out);
 
   ScalarType ix_type = indices.scalar_type();
-  ET_CHECK_MSG(
+  ET_KERNEL_CHECK_MSG(
+      ctx,
       ix_type == ScalarType::Long || ix_type == ScalarType::Int,
+      InvalidArgument,
+      out,
       "Expected indices tensor to have Long or Int scalar types");
 
   // @lint-ignore CLANGTIDY facebook-hte-CArray

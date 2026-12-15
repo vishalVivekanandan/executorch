@@ -323,6 +323,23 @@ TEST_F(OpEmbeddingOutTest, OutOfBoundIndicesDies) {
           out));
 }
 
+TEST_F(OpEmbeddingOutTest, NonIntegerIndicesDies) {
+  TensorFactory<ScalarType::Float> tff;
+  Tensor weight = tff.ones({5, 2});
+  Tensor indices = tff.make({2}, {0, 1});
+  Tensor out = tff.zeros({2, 2});
+
+  ET_EXPECT_KERNEL_FAILURE(
+      context_,
+      op_embedding_out(
+          weight,
+          indices,
+          /*padding_idx=*/0,
+          /*scale_grad_by_freq=*/false,
+          /*sparse=*/false,
+          out));
+}
+
 TEST_F(OpEmbeddingOutTest, EmptyWeightSupported) {
   TensorFactory<ScalarType::Float> tff;
   // clang-format off
