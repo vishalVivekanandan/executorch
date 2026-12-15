@@ -56,6 +56,11 @@ bool check_bmm_out_args(const Tensor& self, const Tensor& mat2, Tensor& out) {
       "self.size(0) %zd != out.size(0) %zd",
       self.size(0),
       out.size(0));
+  ET_CHECK_OR_RETURN_FALSE(
+      self.size(2) == mat2.size(1),
+      "self.size(2) %zd != mat2.size(1) %zd",
+      self.size(2),
+      mat2.size(1));
   // Ensure the out size is compatible with input tensors
   ET_CHECK_OR_RETURN_FALSE(
       mat2.size(2) == out.size(2),

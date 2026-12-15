@@ -248,6 +248,16 @@ TEST_F(OpBmmOutTest, MismatchedDimensionsDies) {
   EXPECT_TENSOR_EQ(op_bmm_out(x, right_y, out), tf.full({2, 10, 4}, 3));
 }
 
+TEST_F(OpBmmOutTest, MismatchedInnerDimensionDies) {
+  TensorFactory<ScalarType::Float> tf;
+
+  Tensor x = tf.ones({2, 10, 3});
+  Tensor wrong_y = tf.ones({2, 4, 4});
+  Tensor out = tf.ones({2, 10, 4});
+
+  ET_EXPECT_KERNEL_FAILURE(context_, op_bmm_out(x, wrong_y, out));
+}
+
 TEST_F(OpBmmOutTest, MismatchedDimensionSizeDies) {
   ET_SKIP_IF(
       torch::executor::testing::SupportedFeatures::get()->is_aten,
