@@ -184,6 +184,19 @@ def define_common_targets():
     )
 
     runtime.cxx_test(
+        name = "op_update_cache_test",
+        srcs = [
+            "op_update_cache_test.cpp",
+        ],
+        visibility = ["//executorch/..."],
+        deps = [
+            "//executorch/runtime/core/exec_aten:lib",
+            "//executorch/runtime/core/exec_aten/testing_util:tensor_util",
+            ":custom_ops",
+        ],
+    )
+
+    runtime.cxx_test(
         name = "op_sdpa_with_kv_cache_test",
         srcs = [
             "op_sdpa_with_kv_cache_test.cpp",

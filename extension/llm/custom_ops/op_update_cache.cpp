@@ -57,6 +57,11 @@ bool validate_cache_params(
         "indices must be in contiguous dim order");
   } else {
     ET_CHECK_OR_RETURN_FALSE(
+        start_pos >= 0,
+        "start_pos must be non-negative, got %" PRId64,
+        start_pos);
+
+    ET_CHECK_OR_RETURN_FALSE(
         start_pos < quantized_cache.size(1),
         "start_pos: %" PRId64 " must be less than cache size at dim 1: %zd",
         start_pos,

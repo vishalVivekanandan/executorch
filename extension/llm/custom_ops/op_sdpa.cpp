@@ -160,6 +160,11 @@ bool validate_cache_params(
   ET_CHECK_OR_RETURN_FALSE(v_cache.dim() == 4, "v_cache must be a 4D tensor");
 
   ET_CHECK_OR_RETURN_FALSE(
+      start_pos >= 0,
+      "start_pos must be non-negative, got %" PRId64,
+      start_pos);
+
+  ET_CHECK_OR_RETURN_FALSE(
       start_pos < k_cache.size(1),
       "start_pos must be less than key cache at dim 1");
 

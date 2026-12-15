@@ -702,3 +702,34 @@ TEST(OpScaledDotProductAttentionTest, SequenceTest) {
       out);
   EXPECT_TENSOR_CLOSE_WITH_TOL(ret, ret_expected_3, 1e-4, 1e-4);
 }
+
+TEST(OpScaledDotProductAttentionTest, NegativeStartPosDies) {
+  TensorFactory<executorch::aten::ScalarType::Float> tfFloat;
+
+  executorch::aten::Tensor query = tfFloat.ones({1, 1, 4, 4});
+  executorch::aten::Tensor key = tfFloat.ones({1, 1, 4, 4});
+  executorch::aten::Tensor value = tfFloat.ones({1, 1, 4, 4});
+  executorch::aten::Tensor key_cache = tfFloat.zeros({1, 5, 4, 4});
+  executorch::aten::Tensor value_cache = tfFloat.zeros({1, 5, 4, 4});
+  executorch::aten::Tensor out = tfFloat.zeros({1, 1, 4, 4});
+
+  executorch::runtime::KernelRuntimeContext context{};
+  torch::executor::native::sdpa_with_kv_cache_out(
+      context,
+      query,
+      key,
+      value,
+      key_cache,
+      value_cache,
+      /*start_pos=*/-1,
+      /*seq_len=*/1,
+      /*attn_mask=*/{},
+      /*dropout_p=*/0.0,
+      /*is_causal=*/false,
+      /*scale=*/{},
+      out);
+  EXPECT_EQ(
+      context.failure_state(), executorch::runtime::Error::InvalidArgument);
+  EXPECT_TENSOR_EQ(key_cache, tfFloat.zeros({1, 5, 4, 4}));
+  EXPECT_TENSOR_EQ(value_cache, tfFloat.zeros({1, 5, 4, 4}));
+}
