@@ -10,6 +10,7 @@
 
 #include <executorch/extension/llm/sampler/sampler.h>
 
+#include <limits>
 #include <set>
 #include <vector>
 
@@ -178,4 +179,26 @@ TEST(SamplerTest, TestTopKTakesPrecedenceOverTopP) {
     int32_t out = sampler.sample(logits.data_ptr<float>());
     EXPECT_TRUE(allowed.count(out)) << "trial " << trial << " got " << out;
   }
+}
+
+TEST(SamplerTest, TestTopPWithSingleToken) {
+  // With one token, the top-p cutoff (1 - topp) / (vocab_size - 1) is
+  // infinite, so no token passes it.
+  Sampler sampler{
+      /*vocab_size*/ 1,
+      /*temperature*/ 1.0f,
+      /*topp*/ 0.9f,
+      /*rng_seed*/ 0};
+  std::vector<float> logits = {0.5f};
+  EXPECT_EQ(sampler.sample(logits.data()), 0);
+}
+
+TEST(SamplerTest, TestTopPWithNaNLogits) {
+  constexpr int kVocabSize = 8;
+  Sampler sampler{kVocabSize, 1.0f, 0.9f, /*rng_seed*/ 0};
+  std::vector<float> logits(
+      kVocabSize, std::numeric_limits<float>::quiet_NaN());
+  const int32_t out = sampler.sample(logits.data());
+  EXPECT_GE(out, 0);
+  EXPECT_LT(out, kVocabSize);
 }

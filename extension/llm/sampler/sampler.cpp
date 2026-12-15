@@ -142,6 +142,9 @@ int32_t Sampler::sample_topp(T* probabilities, float coin) {
       n0++;
     }
   }
+  if (n0 == 0) {
+    return sample_mult(probabilities, coin);
+  }
 
   auto compare = [](const ProbIndex<T>& a, const ProbIndex<T>& b) {
     return a.prob > b.prob;
