@@ -552,6 +552,13 @@ TEST_F(TensorPtrMakerTest, CreateRandIntTensorWithLongType) {
   }
 }
 
+TEST_F(TensorPtrMakerTest, CreateRandIntTensorWithEmptyRangeDies) {
+  ET_EXPECT_DEATH(
+      randint(10, 10, {2}, executorch::aten::ScalarType::Long), "low < high");
+  ET_EXPECT_DEATH(
+      randint(20, 10, {2}, executorch::aten::ScalarType::Long), "low < high");
+}
+
 TEST_F(TensorPtrMakerTest, CreateRandnTensorWithIntType) {
   auto tensor = rand({4, 5}, executorch::aten::ScalarType::Int);
 

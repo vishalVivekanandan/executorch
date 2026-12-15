@@ -215,6 +215,11 @@ TensorPtr randint_strided(
     std::vector<executorch::aten::StridesType> strides,
     executorch::aten::ScalarType type,
     executorch::aten::TensorShapeDynamism dynamism) {
+  ET_CHECK_MSG(
+      low < high,
+      "randint expects low < high, but got low=%" PRId64 " high=%" PRId64,
+      low,
+      high);
   return random_strided(
       std::move(sizes),
       std::move(strides),
