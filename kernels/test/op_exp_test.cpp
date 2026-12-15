@@ -30,3 +30,16 @@ class OpExpOutTest
 };
 
 IMPLEMENT_UNARY_UFUNC_REALHB_TO_FLOATH_TEST(OpExpOutTest)
+
+TEST_F(OpExpOutTest, MismatchedDimOrderDies) {
+  ET_SKIP_IF(
+      torch::executor::testing::SupportedFeatures::get()->is_aten,
+      "ATen kernel can handle non-default dim order");
+  torch::executor::testing::TensorFactory<executorch::aten::ScalarType::Float>
+      tf;
+
+  Tensor in = tf.make({1, 2, 2, 2}, {0, 1, 2, 3, 4, 5, 6, 7});
+  Tensor out = tf.full_channels_last({1, 2, 2, 2}, 0);
+
+  ET_EXPECT_KERNEL_FAILURE(context_, op_out(in, out));
+}

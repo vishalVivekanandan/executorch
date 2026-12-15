@@ -131,6 +131,18 @@ TEST_F(OpGeluTest, InvalidAppxStringDies) {
   ET_EXPECT_KERNEL_FAILURE(context_, op_gelu_out(a, "foo", out));
 }
 
+TEST_F(OpGeluTest, MismatchedDimOrderDies) {
+  ET_SKIP_IF(
+      SupportedFeatures::get()->is_aten,
+      "ATen kernel can handle non-default dim order");
+  TensorFactory<ScalarType::Float> tf;
+
+  Tensor in = tf.make({1, 2, 2, 2}, {0, 1, 2, 3, 4, 5, 6, 7});
+  Tensor out = tf.full_channels_last({1, 2, 2, 2}, 0);
+
+  ET_EXPECT_KERNEL_FAILURE(context_, op_gelu_out(in, "none", out));
+}
+
 TEST_F(OpGeluTest, SimpleGeneratedCase) {
   TensorFactory<ScalarType::Float> tf;
 

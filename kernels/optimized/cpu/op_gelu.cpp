@@ -103,6 +103,9 @@ Tensor& opt_gelu_out(
       InvalidArgument,
       out);
 
+  ET_KERNEL_CHECK(
+      context, tensors_have_same_dim_order(input, out), InvalidArgument, out);
+
   ET_SWITCH_FLOATHBF16_TYPES(
       input.scalar_type(), context, "gelu.out", CTYPE, [&]() {
         gelu<CTYPE>(context, input, approximate, out);
