@@ -52,6 +52,10 @@ void check_embedding_byte_args(
   if (weight_scales.dim() == 2) {
     auto num_groups = weight_scales.size(1);
     ET_CHECK_MSG(
+        num_groups > 0,
+        "weight_scales.size(1) must be positive, but got %zd",
+        num_groups);
+    ET_CHECK_MSG(
         weight.size(1) % num_groups == 0,
         "Number of groups must divide weight.size(1)=%zd"
         ", but got # of groups = %zd",

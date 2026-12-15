@@ -172,6 +172,32 @@ TEST(OpQuantizedEmbedding4bTest, TestGroupWiseQuantizedEmbeddingDeath1) {
       "");
 }
 
+TEST(
+    OpQuantizedEmbedding4bTest,
+    TestGroupWiseQuantizedEmbeddingZeroGroupsDies) {
+  et_pal_init();
+  TensorFactory<ScalarType::Byte> tfb;
+  TensorFactory<ScalarType::Float> tf;
+  TensorFactory<ScalarType::Long> tfl;
+
+  Tensor weight_scales = tf.make({3, 0}, {});
+  Tensor weight_zero_points = tf.make({3, 0}, {});
+  Tensor qweight = tfb.make({3, 2}, {89, 239, 163, 72, 11, 126});
+  Tensor indices = tfl.make({3}, {0, 2, 1});
+  Tensor out = tf.zeros({3, 4});
+
+  ET_EXPECT_DEATH(
+      quantized_embedding_4bit_out(
+          qweight,
+          weight_scales,
+          weight_zero_points,
+          /*quant_min=*/-8,
+          /*quant_max=*/7,
+          indices,
+          out),
+      "must be positive");
+}
+
 TEST(OpQuantizedEmbedding4bTest, TestGroupWiseQuantizedEmbeddingBFloat16) {
   et_pal_init();
   TensorFactory<ScalarType::Byte> tfb;

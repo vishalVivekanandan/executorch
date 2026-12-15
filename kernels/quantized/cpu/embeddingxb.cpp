@@ -90,6 +90,10 @@ void check_embedding_xbit_args(
   if (weight_scales.dim() == 2) {
     auto num_groups = weight_scales.size(1);
     ET_CHECK_MSG(
+        num_groups > 0,
+        "weight_scales.size(1) must be positive, but got %zd",
+        num_groups);
+    ET_CHECK_MSG(
         // each 8b uint8 column is packed_values_per_byte columns
         get_embedding_dim(weight.size(1), weight_nbit) % num_groups == 0,
         "Number of groups must divide weight.size(1)=%zd"
